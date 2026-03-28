@@ -86,14 +86,15 @@ DATABASES = {
     },
     'cassandra': {
         'ENGINE': 'django_cassandra_engine',
-        'NAME': 'ton_keyspace',  # ← remplace par ton vrai keyspace
+        'NAME': 'transactions_financieres',
         'HOST': '127.0.0.1',
+        'PORT': '9042',
         'OPTIONS': {
-            'replication': {
-                'strategy_class': 'SimpleStrategy',
-                'replication_factor': 1
-            }
-        }
+    'replication': {
+        'strategy_class': 'SimpleStrategy',
+        'replication_factor': 1
+    }
+}
     }
 }
 

@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  cassandra:
+    image: cassandra:4.1
+    platform: linux/amd64   # ← important pour Mac M1/M2/M3
+    container_name: cassandra-node1
+    ports:
+      - "9042:9042"
+    environment:
+      CASSANDRA_CLUSTER_NAME: "FinanceCluster"
+      CASSANDRA_DC: "DC1"
+      HEAP_NEWSIZE: "128M"
+      MAX_HEAP_SIZE: "512M"
+      # Forcer Cassandra à s'annoncer sur 127.0.0.1
+      CASSANDRA_BROADCAST_ADDRESS: "127.0.0.1"
+      CASSANDRA_BROADCAST_RPC_ADDRESS: "127.0.0.1"
+      CASSANDRA_RPC_ADDRESS: "0.0.0.0"
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD", "cqlsh", "-e", "describe keyspaces"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+
+volumes:
+  cassandra-data:
