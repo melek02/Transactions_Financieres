@@ -1,10 +1,10 @@
-from django_cassandra_engine.models import DjangoCassandraModel
+import django_cassandra_engine.models
 from cassandra.cqlengine import columns
 import uuid
 from datetime import datetime
 
 
-class Users(DjangoCassandraModel):
+class Users(django_cassandra_engine.models.DjangoCassandraModel):
     user_id = columns.UUID(primary_key=True, default=uuid.uuid4)
     username = columns.Text()
     email = columns.Text()
@@ -17,7 +17,7 @@ class Users(DjangoCassandraModel):
         db_table = 'users'
 
 
-class Accounts(DjangoCassandraModel):
+class Accounts(django_cassandra_engine.models.DjangoCassandraModel):
     account_id = columns.UUID(primary_key=True, default=uuid.uuid4)
     user_id = columns.UUID()
     account_number = columns.Text()
@@ -31,7 +31,7 @@ class Accounts(DjangoCassandraModel):
         db_table = 'accounts'
 
 
-class Transactions(DjangoCassandraModel):
+class Transactions(django_cassandra_engine.models.DjangoCassandraModel):
     account_id = columns.UUID(primary_key=True)           # partition key
     transaction_id = columns.UUID(primary_key=True, clustering_order="DESC", default=uuid.uuid4)  # clustering key
     transaction_date = columns.DateTime(default=datetime.now)
@@ -45,7 +45,7 @@ class Transactions(DjangoCassandraModel):
         db_table = 'transactions'
 
 
-class DailySummary(DjangoCassandraModel):
+class DailySummary(django_cassandra_engine.models.DjangoCassandraModel):
     account_id = columns.UUID(primary_key=True)
     date_bucket = columns.Date(primary_key=True)
     total_debit = columns.Decimal(default=0)
