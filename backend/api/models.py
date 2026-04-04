@@ -93,6 +93,26 @@ class Transactions(django_cassandra_engine.models.DjangoCassandraModel):
     class Meta:
         db_table = 'transactions'
 
+# =========================
+# BENEFICIARIES
+# =========================
+class Beneficiaries(django_cassandra_engine.models.DjangoCassandraModel):
+    user_id = columns.UUID(primary_key=True)   # partition key
+
+    beneficiary_id = columns.UUID(
+        primary_key=True,
+        default=uuid.uuid4
+    )
+
+    name = columns.Text()
+    rib = columns.Text()
+    iban = columns.Text()
+
+    created_at = columns.DateTime(default=datetime.now)
+
+    class Meta:
+        db_table = 'beneficiaries'
+
 
 # =========================
 # DAILY SUMMARY (ANALYSE)
