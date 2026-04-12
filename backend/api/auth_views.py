@@ -1,80 +1,64 @@
 # api/auth_views.py
 from rest_framework.views import APIView
-import rest_framework.response
+from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
-
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 
-import uuid
-
 
 class RegisterView(APIView):
-    """
-    POST /api/auth/register/
-    Crée un compte utilisateur Django (pour l'authentification JWT).
-    Body: { "username": "...", "email": "...", "password": "...", "full_name": "..." }
-    """
     permission_classes = [AllowAny]
 
     def post(self, request):
-        username  = request.data.get('username', '').strip()
-        email     = request.data.get('email', '').strip()
-        password  = request.data.get('password', '').strip()
-        full_name = request.data.get('full_name', '').strip()
+        cin          = request.data.get('cin', '').strip()
+        email        = request.data.get('email', '').strip()
+        phone_number = request.data.get('phone_number', '').strip()
+        password     = request.data.get('password', '').strip()
 
         # Validation
         errors = {}
-        if not username:
-            errors['username'] = ['Ce champ est requis.']
+        if not cin:
+            errors['cin'] = ['CIN is required.']
         if not email:
-            errors['email'] = ['Ce champ est requis.']
+            errors['email'] = ['Email is required.']
+        if not phone_number:
+            errors['phone_number'] = ['Phone number is required.']
         if not password:
-            errors['password'] = ['Ce champ est requis.']
-        if len(password) < 6:
-            errors['password'] = ['Le mot de passe doit contenir au moins 6 caractères.']
+            errors['password'] = ['Password is required.']
+        elif len(password) < 6:
+            errors['password'] = ['Password must be at least 6 characters.']
         if errors:
-            return rest_framework.response.Response(errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
 
-        # Vérifier si l'username existe déjà
-        if User.objects.filter(username=username).exists():
-            return rest_framework.response.Response(
-                {'username': ['Ce nom d\'utilisateur est déjà pris.']},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        # CIN used as username (unique identifier)
+        if User.objects.filter(username=cin).exists():
+            return Response({'cin': ['This CIN is already registered.']}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Vérifier si l'email existe déjà
         if User.objects.filter(email=email).exists():
-            return rest_framework.response.Response(
-                {'email': ['Cet email est déjà utilisé.']},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({'email': ['This email is already used.']}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Créer l'utilisateur Django
-        first_name, *last_parts = full_name.split(' ') if full_name else ('', [])
-        last_name = ' '.join(last_parts)
-
+        # Create Django user (cin as username)
         user = User.objects.create_user(
-            username=username,
+            username=cin,
             email=email,
             password=password,
-            first_name=first_name,
-            last_name=last_name,
         )
+        # Store phone in first_name field for simplicity
+        user.first_name = phone_number
+        user.save()
 
-        # Générer les tokens JWT
         refresh = RefreshToken.for_user(user)
 
-        return rest_framework.response.Response({
-            'message': 'Compte créé avec succès.',
+        return Response({
+            'message': 'Account created successfully.',
             'user': {
                 'id': user.id,
-                'username': user.username,
+                'cin': user.username,
                 'email': user.email,
-                'full_name': full_name,
+                'phone_number': user.first_name,
             },
             'tokens': {
                 'access': str(refresh.access_token),
@@ -84,46 +68,33 @@ class RegisterView(APIView):
 
 
 class LoginView(APIView):
-    """
-    POST /api/auth/login/
-    Body: { "username": "...", "password": "..." }
-    Retourne access + refresh tokens.
-    """
     permission_classes = [AllowAny]
 
     def post(self, request):
-        username = request.data.get('username', '').strip()
+        cin      = request.data.get('cin', '').strip()
         password = request.data.get('password', '').strip()
 
-        if not username or not password:
-            return rest_framework.response.Response(
-                {'error': 'Username et mot de passe sont requis.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        if not cin or not password:
+            return Response({'error': 'CIN and password are required.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        user = authenticate(username=username, password=password)
+        # authenticate using cin as username
+        user = authenticate(username=cin, password=password)
 
         if user is None:
-            return rest_framework.response.Response(
-                {'error': 'Identifiants incorrects.'},
-                status=status.HTTP_401_UNAUTHORIZED
-            )
+            return Response({'error': 'Invalid credentials.'}, status=status.HTTP_401_UNAUTHORIZED)
 
         if not user.is_active:
-            return rest_framework.response.Response(
-                {'error': 'Ce compte est désactivé.'},
-                status=status.HTTP_403_FORBIDDEN
-            )
+            return Response({'error': 'This account is disabled.'}, status=status.HTTP_403_FORBIDDEN)
 
         refresh = RefreshToken.for_user(user)
 
-        return rest_framework.response.Response({
-            'message': 'Connexion réussie.',
+        return Response({
+            'message': 'Login successful.',
             'user': {
                 'id': user.id,
-                'username': user.username,
+                'cin': user.username,
                 'email': user.email,
-                'full_name': f"{user.first_name} {user.last_name}".strip(),
+                'phone_number': user.first_name,
             },
             'tokens': {
                 'access': str(refresh.access_token),
@@ -133,77 +104,44 @@ class LoginView(APIView):
 
 
 class LogoutView(APIView):
-    """
-    POST /api/auth/logout/
-    Header: Authorization: Bearer <access_token>
-    Body: { "refresh": "<refresh_token>" }
-    Blackliste le refresh token.
-    """
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
         refresh_token = request.data.get('refresh')
         if not refresh_token:
-            return rest_framework.response.Response(
-                {'error': 'Refresh token requis.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({'error': 'Refresh token required.'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             token = RefreshToken(refresh_token)
             token.blacklist()
-            return rest_framework.response.Response(
-                {'message': 'Déconnexion réussie.'},
-                status=status.HTTP_200_OK
-            )
+            return Response({'message': 'Logged out successfully.'}, status=status.HTTP_200_OK)
         except TokenError:
-            return rest_framework.response.Response(
-                {'error': 'Token invalide ou déjà expiré.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({'error': 'Invalid or expired token.'}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class RefreshTokenView(APIView):
-    """
-    POST /api/auth/refresh/
-    Body: { "refresh": "<refresh_token>" }
-    Retourne un nouvel access token.
-    """
     permission_classes = [AllowAny]
 
     def post(self, request):
         refresh_token = request.data.get('refresh')
         if not refresh_token:
-            return rest_framework.response.Response(
-                {'error': 'Refresh token requis.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({'error': 'Refresh token required.'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             token = RefreshToken(refresh_token)
-            return rest_framework.response.Response({
-                'access': str(token.access_token),
-            }, status=status.HTTP_200_OK)
+            return Response({'access': str(token.access_token)}, status=status.HTTP_200_OK)
         except TokenError:
-            return rest_framework.response.Response(
-                {'error': 'Refresh token invalide ou expiré. Veuillez vous reconnecter.'},
-                status=status.HTTP_401_UNAUTHORIZED
-            )
+            return Response({'error': 'Invalid or expired refresh token.'}, status=status.HTTP_401_UNAUTHORIZED)
 
 
 class MeView(APIView):
-    """
-    GET /api/auth/me/
-    Header: Authorization: Bearer <access_token>
-    Retourne les infos de l'utilisateur connecté.
-    """
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         user = request.user
-        return rest_framework.response.Response({
+        return Response({
             'id': user.id,
-            'username': user.username,
+            'cin': user.username,
             'email': user.email,
-            'full_name': f"{user.first_name} {user.last_name}".strip(),
+            'phone_number': user.first_name,
             'is_staff': user.is_staff,
             'date_joined': user.date_joined,
         })

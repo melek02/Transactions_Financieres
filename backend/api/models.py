@@ -62,9 +62,8 @@ class Transactions(django_cassandra_engine.models.DjangoCassandraModel):
     source_account_id = columns.UUID()
     destination_account_id = columns.UUID()
 
-    transaction_type = columns.Text()  # DEBIT / CREDIT / TRANSFER
+    transaction_type = columns.Text()
     amount = columns.Decimal()
-
     transaction_date = columns.DateTime(default=datetime.now)
 
     description = columns.Text()
@@ -72,4 +71,4 @@ class Transactions(django_cassandra_engine.models.DjangoCassandraModel):
 
     class Meta:
         db_table = 'transactions'
-    
+        get_pk_field = 'account_id'  
