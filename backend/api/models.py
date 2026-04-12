@@ -5,14 +5,24 @@ from datetime import datetime
 
 
 # =========================
+# ENUM (TransactionType)
+# =========================
+class TransactionType:
+    DEBIT = "DEBIT"
+    CREDIT = "CREDIT"
+    TRANSFER = "TRANSFER"
+
+
+# =========================
 # USERS
 # =========================
 class Users(django_cassandra_engine.models.DjangoCassandraModel):
     user_id = columns.UUID(primary_key=True, default=uuid.uuid4)
 
-    username = columns.Text()
+    cin = columns.Text()
     email = columns.Text()
-    full_name = columns.Text()
+    phone_number = columns.Text()
+    password = columns.Text()
 
     created_at = columns.DateTime(default=datetime.now)
 
@@ -28,43 +38,13 @@ class Accounts(django_cassandra_engine.models.DjangoCassandraModel):
 
     user_id = columns.UUID(index=True)
 
-    rib = columns.Text(index=True)
-    iban = columns.Text(index=True)
-
+    rib = columns.Text()
     balance = columns.Decimal()
-    currency = columns.Text(default='EUR')
-
-    is_active = columns.Boolean(default=True)
 
     created_at = columns.DateTime(default=datetime.now)
 
     class Meta:
         db_table = 'accounts'
-
-
-# =========================
-# CARDS
-# =========================
-class Cards(django_cassandra_engine.models.DjangoCassandraModel):
-    account_id = columns.UUID(primary_key=True)
-
-    card_id = columns.UUID(
-        primary_key=True,
-        default=uuid.uuid4
-    )
-
-    card_number_masked = columns.Text()   # 1234 **** **** 5678
-    holder_name = columns.Text()
-    expiry_date = columns.Text()          # MM/YY
-
-    card_type = columns.Text()            # VISA / MASTERCARD
-
-    is_active = columns.Boolean(default=True)
-
-    created_at = columns.DateTime(default=datetime.now)
-
-    class Meta:
-        db_table = 'cards'
 
 
 # =========================
@@ -79,50 +59,17 @@ class Transactions(django_cassandra_engine.models.DjangoCassandraModel):
         clustering_order="DESC"
     )
 
-    transaction_type = columns.Text()   # DEBIT / CREDIT / TRANSFER / PAYMENT
+    source_account_id = columns.UUID()
+    destination_account_id = columns.UUID()
+
+    transaction_type = columns.Text()  # DEBIT / CREDIT / TRANSFER
     amount = columns.Decimal()
 
     transaction_date = columns.DateTime(default=datetime.now)
 
     description = columns.Text()
-    status = columns.Text()  # VALIDEE / EN_ATTENTE
-
-    # optionnel (utile pour paiements carte)
-    card_id = columns.UUID()
+    status = columns.Text()
 
     class Meta:
         db_table = 'transactions'
-
-# =========================
-# BENEFICIARIES
-# =========================
-class Beneficiaries(django_cassandra_engine.models.DjangoCassandraModel):
-    user_id = columns.UUID(primary_key=True)   # partition key
-
-    beneficiary_id = columns.UUID(
-        primary_key=True,
-        default=uuid.uuid4
-    )
-
-    name = columns.Text()
-    rib = columns.Text()
-    iban = columns.Text()
-
-    created_at = columns.DateTime(default=datetime.now)
-
-    class Meta:
-        db_table = 'beneficiaries'
-
-
-# =========================
-# DAILY SUMMARY (ANALYSE)
-# =========================
-class DailySummary(django_cassandra_engine.models.DjangoCassandraModel):
-    account_id = columns.UUID(primary_key=True)
-    date_bucket = columns.Date(primary_key=True)
-
-    total_debit = columns.Decimal(default=0)
-    total_credit = columns.Decimal(default=0)
-
-    class Meta:
-        db_table = 'daily_summary'
+    
