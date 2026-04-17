@@ -79,6 +79,10 @@ export default function Login() {
           <p className="auth-card-sub">
             No account? <Link to="/register">Create one</Link>
           </p>
+          <p className="auth-card-sub">
+            <Link to="/forgot-password">Forgot your password?</Link>
+          </p>
+
 
           {alert && <div className="alert alert-error">{alert}</div>}
 

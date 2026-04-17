@@ -39,6 +39,7 @@ export default function Navbar() {
       <div className="app-nav-links">
         <Link to="/home"         className={isActive('/home')}>Home</Link>
         <Link to="/transactions" className={isActive('/transactions')}>Transactions</Link>
+        <Link to="/analytics"    className={isActive('/analytics')}>Analytics</Link>
       </div>
  
       <div className="app-nav-right">

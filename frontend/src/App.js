@@ -6,6 +6,9 @@ import Register from './pages/Register';
 import Home from './pages/Home';
 import TransactionsHistory from './pages/TransactionsHistory';
 import './App.css';
+import Analytics from './pages/Analytics';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
  
 function PrivateRoute({ children }) {
   const token = localStorage.getItem('access_token');
@@ -27,6 +30,9 @@ export default function App() {
           <Route path="/register"     element={<PublicRoute><Register /></PublicRoute>} />
           <Route path="/home"         element={<PrivateRoute><Home /></PrivateRoute>} />
           <Route path="/transactions" element={<PrivateRoute><TransactionsHistory /></PrivateRoute>} />
+          <Route path="/analytics" element={<PrivateRoute><Analytics /></PrivateRoute>} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
         </Routes>
       </BrowserRouter>
     </ThemeProvider>
