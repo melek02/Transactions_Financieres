@@ -24,3 +24,6 @@ class CassandraRouter:
         if app_label in self.cassandra_apps:
             return db == 'cassandra'
         return db == 'default'
+    
+
+    

@@ -33,11 +33,7 @@ export interface User {
 
 export const authApi = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
-    window.alert(credentials.cin);
-    window.alert(credentials.password);
-    const { data } = await apiClient.post("/auth/login/?cin=emine&password=12345678", {"cin": "emine","password": "12345678"});
-    // Save tokens after login
-    window.alert(data.tokens.access);
+    const { data } = await apiClient.post("/auth/login/", credentials);
     localStorage.setItem("access_token", data.tokens.access);
     localStorage.setItem("refresh_token", data.tokens.refresh);
     localStorage.setItem("user", JSON.stringify(data.user));

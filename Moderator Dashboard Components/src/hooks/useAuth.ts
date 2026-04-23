@@ -15,14 +15,11 @@ export function useAuth() {
 
   const loginMutation = useMutation({
     mutationFn: (credentials: LoginCredentials) => authApi.login(credentials),
-    onSuccess: (data) => {
-      localStorage.setItem("access_token", data.access);
-      localStorage.setItem("refresh_token", data.refresh);
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user"] });
       navigate("/");
     },
   });
-
   const logoutMutation = useMutation({
     mutationFn: authApi.logout,
     onSuccess: () => {

@@ -21,8 +21,12 @@ class AccountViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
     def list(self, request):
-        cin = request.user.username
         try:
+            if request.user.is_staff:
+                accounts = list(Accounts.objects.all().allow_filtering())
+                return Response(AccountSerializer(accounts, many=True).data)
+            
+            cin = request.user.username
             cass_user = Users.objects.filter(cin=cin).allow_filtering().first()
             if not cass_user:
                 return Response([])
@@ -52,17 +56,19 @@ class TransactionViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
     def list(self, request):
-        cin = request.user.username
         try:
+            if request.user.is_staff:
+                transactions = list(Transactions.objects.all().allow_filtering())
+                return Response(TransactionSerializer(transactions, many=True).data)
+            
+            cin = request.user.username
             cass_user = Users.objects.filter(cin=cin).allow_filtering().first()
             if not cass_user:
                 return Response([])
-            # Get user's account(s)
             accounts = list(Accounts.objects.filter(user_id=cass_user.user_id).allow_filtering())
             if not accounts:
                 return Response([])
-            user_account_id = accounts[0].account_id   # one account per user in this project
-
+            user_account_id = accounts[0].account_id
             transactions = list(Transactions.objects.filter(account_id=user_account_id).allow_filtering())
             return Response(TransactionSerializer(transactions, many=True).data)
         except Exception as e:

@@ -1,0 +1,25 @@
+$kind: http-request
+name: http://127.0.0.1:8000/api/transactions/
+url: http://127.0.0.1:8000/api/transactions/
+method: POST
+headers:
+  Authorization: Bearer
+    eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc2NDcxODAwLCJpYXQiOjE3NzY0NjgyMDAsImp0aSI6ImRlYWU3YmE0MDExMzQyMzZiZGNmYjM2NzM4ZDkzYzZkIiwidXNlcl9pZCI6IjcifQ.lgDArTDfSClJ7V2EXtypHja3wV8i5BuJPb0AyUUV4O0
+body:
+  type: json
+  content: "{\r
+
+    \  \"account_id\": \"c81c13ee-d520-4e1e-918a-ee1c5c58063b\",\r
+
+    \  \"source_account_id\": \"c81c13ee-d520-4e1e-918a-ee1c5c58063b\",\r
+
+    \  \"transaction_type\": \"CREDIT\",\r
+
+    \  \"amount\": \"1.00\",\r
+
+    \  \"description\": \"Load test transaction\",\r
+
+    \  \"status\": \"VALIDEE\"\r
+
+    }"
+order: 1776468710588

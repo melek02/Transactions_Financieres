@@ -110,21 +110,16 @@ export function DashboardPage() {
               <div className="flex items-center justify-between rounded-lg border border-[#f5f3ff] p-3">
                 <span className="text-gray-700">Pending Transactions</span>
                 <span className="font-semibold text-[#fde047]">
-                  {transactions?.filter((t) => t.status === "PENDING").length || 0}
+                  {transactions?.filter((t) => t.status === "EN_ATTENTE").length || 0}
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-lg border border-[#f5f3ff] p-3">
                 <span className="text-gray-700">Completed Transactions</span>
                 <span className="font-semibold text-[#86efac]">
-                  {transactions?.filter((t) => t.status === "COMPLETED").length || 0}
+                  {transactions?.filter((t) => t.status === "VALIDEE").length || 0}
                 </span>
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-[#f5f3ff] p-3">
-                <span className="text-gray-700">Failed Transactions</span>
-                <span className="font-semibold text-[#fca5a5]">
-                  {transactions?.filter((t) => t.status === "FAILED").length || 0}
-                </span>
-              </div>
+              
             </div>
           </CardContent>
         </Card>

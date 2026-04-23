@@ -1,0 +1,10 @@
+$kind: http-request
+name: http://127.0.0.1:8000/api/accounts/?=
+url: http://127.0.0.1:8000/api/accounts/?=
+method: GET
+headers:
+  Authorization: Bearer
+    eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc2NDcxODAwLCJpYXQiOjE3NzY0NjgyMDAsImp0aSI6ImRlYWU3YmE0MDExMzQyMzZiZGNmYjM2NzM4ZDkzYzZkIiwidXNlcl9pZCI6IjcifQ.lgDArTDfSClJ7V2EXtypHja3wV8i5BuJPb0AyUUV4O0
+queryParams:
+  "": ""
+order: 3178506097663009
