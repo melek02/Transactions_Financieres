@@ -15,7 +15,6 @@ urlpatterns = [
     path('auth/refresh/',  RefreshTokenView.as_view(), name='auth-refresh'),
     path('auth/me/',       MeView.as_view(),       name='auth-me'),
     
-    # NEW
     path('auth/forgot-password/', ForgotPasswordView.as_view(), name='auth-forgot'),
     path('auth/reset-password/',  ResetPasswordView.as_view(),  name='auth-reset'),
     
